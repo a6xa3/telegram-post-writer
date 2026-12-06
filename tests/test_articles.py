@@ -87,9 +87,16 @@ class TelegramArticles(unittest.TestCase):
                         f"{key}: весь пост обёрнут в блок кода целиком",
                     )
                     self.assertRegex(text, r"\*\*[^*\n]+\*\*")
-                    self.assertRegex(text, r"(?m)^>\s+")
-                    self.assertRegex(text, r"`[^`\n]+`")
-                    self.assertIn("```", text)
+                    blocks = re.compile(r"(?ms)^```[^`\n]*\n(.*?)^```[ \t]*$")
+                    self.assertTrue(
+                        any(code.strip() for code in blocks.findall(text)),
+                        f"{key}: нет закрытого блока с кодом",
+                    )
+                    outside_blocks = blocks.sub("", text)
+                    self.assertRegex(outside_blocks, r"(?m)^>[ \t]+\S")
+                    if key == "L4":
+                        for command in ("pg_dump", "pg_restore", "cron"):
+                            self.assertIn(f"`{command}`", outside_blocks)
                     self.assertRegex(text, r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
                 else:
                     self.assertNotRegex(text, r"\*\*|```|\]\(https?://")
