@@ -12,19 +12,61 @@
 
 ---
 
-## Установка и подключение
+## Установка (в 1–2 команды для каждого агента)
 
-Выберите один из двух способов подключения (подходит для Antigravity, Claude Code, Codex и других агентов с поддержкой `SKILL.md`):
+Репозиторий упакован одновременно как набор навыков и как плагин с манифестами для **Codex**, **Claude Code**, **Antigravity** и универсального CLI **`npx skills`**.
 
-### Вариант 1. Работа прямо из клона репозитория (рекомендуется для доработки)
-1. Склонируйте репозиторий и откройте его корневую папку (например, `C:\dev\telegram-write-skill`) как активный **Workspace** агента.
-2. В запросе указывайте имя навыка и относительный путь к `skills/telegram-writer/SKILL.md` или `skills/humanizer/SKILL.md`.
+### 1. Универсально для всех агентов (`npx skills`)
+Подходит для Codex, Claude Code, Cursor, Windsurf, Antigravity и других агентов, поддерживающих стандарт `SKILL.md`:
 
-### Вариант 2. Копирование в каталог навыков агента
-1. Скопируйте **обе папки** из `skills/` (`telegram-writer/` и `humanizer/`) **рядом в один каталог навыков**:
-   - проектный каталог: `.agents/skills/`
-   - или глобальный каталог: `~/.agents/skills/`
-2. Важно держать папки именно рядом: на пятом шаге `telegram-writer` обращается к соседнему модулю по относительному пути `../humanizer/SKILL.md`.
+```bash
+# Установить оба навыка (telegram-writer и humanizer) глобально
+npx skills add a6xa3/telegram-post-writer -g
+
+# Или только для конкретного агента:
+npx skills add a6xa3/telegram-post-writer -g --agent codex
+npx skills add a6xa3/telegram-post-writer -g --agent claude-code
+npx skills add a6xa3/telegram-post-writer -g --agent cursor
+
+# Посмотреть доступные навыки в репозитории без установки:
+npx skills add a6xa3/telegram-post-writer --list
+```
+
+### 2. OpenAI Codex CLI
+В репозитории настроены [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) и [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json):
+
+```bash
+codex plugin marketplace add a6xa3/telegram-post-writer --ref main
+codex plugin add telegram-post-writer@telegram-post-writer
+```
+
+- Внутри интерактивной сессии Codex плагин также доступен через команду `/plugins`.
+- Для обновления позже: `codex plugin marketplace upgrade`.
+
+### 3. Claude Code
+В репозитории настроены [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) и [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json):
+
+```bash
+claude plugin marketplace add a6xa3/telegram-post-writer
+claude plugin install telegram-post-writer@telegram-post-writer
+```
+
+- Эквивалент прямо внутри сессии Claude Code:
+  1. `/plugin marketplace add a6xa3/telegram-post-writer`
+  2. `/plugin install telegram-post-writer@telegram-post-writer`
+
+### 4. Google Antigravity
+В корне репозитория расположен манифест [`plugin.json`](plugin.json):
+
+```bash
+agy plugin install https://github.com/a6xa3/telegram-post-writer.git
+```
+
+Если команда `agy` не установлена в `PATH`, склонируйте репозиторий в каталог пользовательских плагинов `~/.gemini/config/plugins/telegram-post-writer`.
+
+### 5. Ручная установка или работа из локального клона
+- **Из клона (удобно для доработки):** откройте клон репозитория (`C:\dev\telegram-write-skill`) как активный **Workspace** и указывайте путь к `skills/telegram-writer/SKILL.md` или `skills/humanizer/SKILL.md`.
+- **Копированием папок:** скопируйте **обе папки** из `skills/` (`telegram-writer/` и `humanizer/`) **рядом** в `.agents/skills/` (в проекте) или `~/.agents/skills/` (глобально), чтобы сохранилась относительная ссылка `../humanizer/SKILL.md`.
 
 ---
 
@@ -104,6 +146,15 @@
 .
 ├── README.md                              # Руководство по установке, режимам и тестированию
 ├── READING_LIST.md                        # Библиотека источников и чеклист топ-10 книг
+├── plugin.json                            # Манифест плагина для Google Antigravity
+├── .codex-plugin/
+│   └── plugin.json                        # Манифест плагина для OpenAI Codex
+├── .agents/
+│   └── plugins/
+│       └── marketplace.json               # Каталог маркетплейса для OpenAI Codex
+├── .claude-plugin/
+│   ├── plugin.json                        # Манифест плагина для Claude Code
+│   └── marketplace.json                   # Каталог маркетплейса для Claude Code
 ├── skills/
 │   ├── telegram-writer/
 │   │   ├── SKILL.md                       # Основной рабочий процесс (Режимы A, B, C)
@@ -125,7 +176,8 @@
 └── tests/
     ├── article_cases.json                 # Брифы длинных статей (L1–L3)
     ├── article_run.json                   # Эталонный прогон длинных статей
-    ├── test_articles.py                   # Автопроверки длины, AI-slop, burstiness и фактов
+    ├── test_articles.py                   # Автопроверки длины, AI-slop, burstiness, грамматики и фактов
+    ├── test_manifests.py                  # Автопроверки манифестов плагина и маркетплейсов
     ├── cases.json                         # Форматные брифы (A–H)
     ├── round-1.json .. round-3.json       # Исторические прогоны форматной регрессии
     ├── test_posts.py                      # Автопроверки форматов HTML/MarkdownV2 и фактуры B
@@ -147,6 +199,6 @@ python tests/test_articles.py path/to/your_article_run.json
 python tests/test_posts.py tests/round-1.json
 ```
 
-1. **`python -m unittest discover -s tests -v`** — запускает все 16 проверок: 11 форматных и фактологических тестов из [test_posts.py](tests/test_posts.py) (`round-3.json`) и 5 тестов длинных статей из [test_articles.py](tests/test_articles.py) (`article_run.json`: объём 1600–4096 знаков, ноль запрещённых ИИ-штампов, вариативность длин предложений *burstiness* и сохранность фактов/цитат).
+1. **`python -m unittest discover -s tests -v`** — запускает все 20 проверок: 11 форматных и фактологических тестов из [test_posts.py](tests/test_posts.py) (`round-3.json`), 6 тестов длинных статей из [test_articles.py](tests/test_articles.py) (`article_run.json`: объём 1600–4096 знаков, ноль запрещённых ИИ-штампов, *burstiness*, русская грамматика/типографика и сохранность фактов/цитат) и 3 теста манифестов из [test_manifests.py](tests/test_manifests.py).
 2. **`python tests/test_articles.py <путь-к-json>`** — проверяет ваш собственный прогон кейсов `L1`–`L3`.
 3. **`python tests/test_posts.py tests/round-1.json`** — воспроизводит известную фактологическую ошибку первого прогона в кейсе `B`.

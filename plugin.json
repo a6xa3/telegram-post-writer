@@ -1,0 +1,20 @@
+{
+  "name": "telegram-post-writer",
+  "displayName": "Telegram Post Writer",
+  "version": "1.0.0",
+  "description": "Два взаимосвязанных навыка для русскоязычных Telegram-статей и лонгридов (telegram-writer) и анти-ИИ-редактуры с проверкой русской грамматики (humanizer).",
+  "author": {
+    "name": "a6xa3",
+    "url": "https://github.com/a6xa3"
+  },
+  "homepage": "https://github.com/a6xa3/telegram-post-writer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/a6xa3/telegram-post-writer.git"
+  },
+  "suggestedPrompts": [
+    "Напиши аналитическую Telegram-статью на 2500 знаков со столкновением двух позиций и прогони через humanizer",
+    "Вычитай мой черновик статьи через humanizer: убери ИИ-штампы, проверь русскую грамматику и сохрани живой голос",
+    "Собери документальный сторителлинг для Telegram по моим заметкам в строгом режиме фактуры"
+  ]
+}

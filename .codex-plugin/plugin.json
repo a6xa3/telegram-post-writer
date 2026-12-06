@@ -1,0 +1,12 @@
+{
+  "name": "telegram-post-writer",
+  "version": "1.0.0",
+  "description": "Два навыка для русскоязычных Telegram-статей и лонгридов (telegram-writer) и анти-ИИ-редактуры с проверкой русской грамматики (humanizer).",
+  "author": {
+    "name": "a6xa3",
+    "url": "https://github.com/a6xa3"
+  },
+  "homepage": "https://github.com/a6xa3/telegram-post-writer",
+  "repository": "https://github.com/a6xa3/telegram-post-writer",
+  "skills": "./skills/"
+}
