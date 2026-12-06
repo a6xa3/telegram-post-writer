@@ -35,9 +35,15 @@ def load_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def strip_code(text):
+    text = re.sub(r"```[\s\S]*?```", "", text)
+    return re.sub(r"`[^`\n]+`", "", text)
+
+
 def split_sentences(text):
     # Разбивка на предложения с защитой сокращений и времени вида 07:30 / 11:00.
-    chunks = re.split(r"(?<=[.!?…])\s+(?=[А-ЯЁA-Z«\"—])", text.strip())
+    prose = re.sub(r"```[\s\S]*?```", "", text)
+    chunks = re.split(r"(?<=[.!?…])\s+(?=[А-ЯЁA-Z«\"—*>\U0001F300-\U0001FAFF])", prose.strip())
     return [c.strip() for c in chunks if c.strip()]
 
 
@@ -65,9 +71,28 @@ class TelegramArticles(unittest.TestCase):
                 length = len(text.strip())
                 self.assertGreaterEqual(length, max(1600, case["min_chars"]))
                 self.assertLessEqual(length, min(4096, case["max_chars"]))
-                self.assertNotRegex(text, r"\*\*|```|</?(?:b|strong|i|em)>|\]\(https?://")
-                # Ни в одном из брифов L1–L3 не заказаны ссылки или сноски.
+                prose = strip_code(text)
+                self.assertNotRegex(prose, r"(?m)^#{1,6}\s|^\|.*\|$")
+                self.assertNotRegex(prose, r":[a-z][a-z0-9_+-]+:")
+                self.assertNotRegex(text, r"</?(?:b|strong|i|em)>")
+                self.assertNotRegex(text, r"(?i)^\s*вот\s+(?:готовый\s+)?пост\b")
+                # Ни в одном из брифов L1–L4 не заказаны ссылки или сноски.
                 self.assertNotRegex(text, r"(?im)https?://|www\.|t\.me/|\[(?:\d+|\^[^\]\n]+)\]|^источники\s*:")
+
+                if case["mode"] == "telegram-rich":
+                    stripped = text.strip()
+                    self.assertFalse(
+                        stripped.startswith("```") and stripped.endswith("```"),
+                        f"{key}: весь пост обёрнут в блок кода целиком",
+                    )
+                    self.assertRegex(text, r"\*\*[^*\n]+\*\*")
+                    self.assertRegex(text, r"(?m)^>\s+")
+                    self.assertRegex(text, r"`[^`\n]+`")
+                    self.assertIn("```", text)
+                    self.assertRegex(text, r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+                else:
+                    self.assertNotRegex(text, r"\*\*|```|\]\(https?://")
+                    self.assertNotRegex(text, r"(?m)^>\s|\|\|")
 
     def test_zero_ai_slop_phrases(self):
         for key, text in self.articles.items():
@@ -143,16 +168,43 @@ class TelegramArticles(unittest.TestCase):
         )
         for key, text in self.articles.items():
             with self.subTest(case=key):
-                self.assertNotIn('"', text, f"{key}: прямые кавычки вместо «ёлочек»")
-                self.assertNotIn(",»", text, f"{key}: запятая внутри закрывающих кавычек")
+                prose = strip_code(text)
+                self.assertNotIn('"', prose, f"{key}: прямые кавычки вместо «ёлочек»")
+                self.assertNotIn(",»", prose, f"{key}: запятая внутри закрывающих кавычек")
                 self.assertNotRegex(
-                    text,
+                    prose,
                     r"[А-ЯЁа-яё]{3,}\.»",
                     f"{key}: точка внутри закрывающих кавычек (американская пунктуация)",
                 )
-                lowered = text.lower()
+                lowered = prose.lower()
                 for pattern in grammar_errors:
                     self.assertNotRegex(lowered, pattern)
+
+    def test_telegram_format_variations_contract(self):
+        root = HERE.parent
+        fmt = (root / "skills/telegram-writer/references/telegram-format.md").read_text(encoding="utf-8")
+        tw = (root / "skills/telegram-writer/SKILL.md").read_text(encoding="utf-8")
+        hm = (root / "skills/humanizer/SKILL.md").read_text(encoding="utf-8")
+
+        self.assertIn('<a id="variations"></a>', fmt)
+        for token in (
+            "[^1]",
+            ":fire:",
+            "<tg-emoji",
+            "<tg-spoiler>",
+            "<blockquote expandable>",
+            "**>",
+            "обрамляются всегда",
+        ):
+            self.assertIn(token, fmt)
+
+        self.assertNotIn("выделяй жирным только редкие смысловые якоря", tw)
+        self.assertIn("telegram-format.md#variations", tw)
+        self.assertIn("telegram-format.md#variations", hm)
+        self.assertIn("всегда обрамляются", tw)
+        self.assertIn("Всегда сохраняй и выверяй", hm)
+        self.assertRegex(tw, r"копир\w+ в Telegram одним действием")
+        self.assertRegex(hm, r"копир\w+ в Telegram одним действием")
 
 
 if __name__ == "__main__":
