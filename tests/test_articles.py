@@ -80,6 +80,7 @@ class TelegramArticles(unittest.TestCase):
                 self.assertNotRegex(text, r"(?im)https?://|www\.|t\.me/|\[(?:\d+|\^[^\]\n]+)\]|^источники\s*:")
 
                 if case["mode"] == "telegram-rich":
+                    # L4 явно заказывает разметку. Здесь проверяется её запись в JSON прогона.
                     stripped = text.strip()
                     self.assertFalse(
                         stripped.startswith("```") and stripped.endswith("```"),
@@ -194,17 +195,24 @@ class TelegramArticles(unittest.TestCase):
             "<tg-spoiler>",
             "<blockquote expandable>",
             "**>",
-            "обрамляются всегда",
         ):
             self.assertIn(token, fmt)
 
-        self.assertNotIn("выделяй жирным только редкие смысловые якоря", tw)
-        self.assertIn("telegram-format.md#variations", tw)
-        self.assertIn("telegram-format.md#variations", hm)
-        self.assertIn("всегда обрамляются", tw)
-        self.assertIn("Всегда сохраняй и выверяй", hm)
-        self.assertRegex(tw, r"копир\w+ в Telegram одним действием")
-        self.assertRegex(hm, r"копир\w+ в Telegram одним действием")
+        for skill in (tw, hm):
+            self.assertIn("telegram-format.md#variations", skill)
+            self.assertIn("telegram-format.md#copy-publish", skill)
+
+        anchor = '<a id="copy-publish"></a>'
+        self.assertIn(anchor, fmt)
+        examples = re.findall(
+            r"(?ms)^<!-- copy-example:start -->\n(.*?)\n^<!-- copy-example:end -->$",
+            fmt.partition(anchor)[2],
+        )
+        expected = (
+            "Вход со двора\n\n«Мы открываемся в десять», — сказал администратор.\n\n"
+            "• Начало в 10:00.\n\n• Назовите команду help."
+        )
+        self.assertEqual(examples, [expected])
 
 
 if __name__ == "__main__":
