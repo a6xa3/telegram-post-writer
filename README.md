@@ -124,7 +124,7 @@ agy plugin install https://github.com/a6xa3/telegram-post-writer.git
 ```
 
 - **Единая шкала качества (0–12, где 12 — эталон):** и самопроверка внутри `humanizer`, и внешний разбор критиков работают в одном направлении по шести или четырём осям (цель для готового текста — **11–12/12**).
-- **Копирование в Telegram.** Кнопка под ответом должна давать пост, который можно вставить и сразу опубликовать. В самом ответе цитата остаётся цитатным блоком, короткая формула — строчным кодом, а многострочный пример — отдельным блоком кода. Простой текст можно заказать отдельно. [Правило и пример](skills/telegram-writer/references/telegram-format.md#copy-publish). Ссылки и сноски добавляются только по прямой просьбе.
+- **Копирование в Telegram.** Кнопка под ответом должна давать пост, который можно вставить и сразу опубликовать. В самом ответе цитата остаётся цитатным блоком, короткая формула — строчным кодом, а многострочный пример — отдельным блоком кода. Простой текст можно заказать отдельно. [Правило и пример](skills/telegram-writer/references/telegram-format.md#copy-publish). Для форматированной вставки из Codex Desktop в Telegram Desktop отдельно проверены [пустые строки между блоками](skills/telegram-writer/references/telegram-format.md#desktop-spacing). Ссылки и сноски добавляются только по прямой просьбе.
 
 ---
 
@@ -199,6 +199,6 @@ python tests/test_articles.py path/to/your_article_run.json
 python tests/test_posts.py tests/round-1.json
 ```
 
-1. **`python -m unittest discover -s tests -v`** — запускает все 21 проверку: 11 форматных и фактологических тестов из [test_posts.py](tests/test_posts.py) (`round-3.json`), 7 тестов длинных статей и форматных контрактов (`L1`–`L4`, включая нативную разметку Telegram) из [test_articles.py](tests/test_articles.py) и 3 теста манифестов из [test_manifests.py](tests/test_manifests.py).
+1. **`python -m unittest discover -s tests -v`** — запускает 22 проверки: 11 форматных и фактологических тестов из [test_posts.py](tests/test_posts.py) (`round-3.json`), 8 тестов длинных статей и форматных контрактов (`L1`–`L4`, включая нативную разметку Telegram) из [test_articles.py](tests/test_articles.py) и 3 теста манифестов из [test_manifests.py](tests/test_manifests.py).
 2. **`python tests/test_articles.py <путь-к-json>`** — проверяет ваш собственный прогон кейсов `L1`–`L3`.
 3. **`python tests/test_posts.py tests/round-1.json`** — воспроизводит известную фактологическую ошибку первого прогона в кейсе `B`.

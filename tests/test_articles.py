@@ -221,6 +221,16 @@ class TelegramArticles(unittest.TestCase):
         )
         self.assertEqual(examples, [expected])
 
+    def test_desktop_spacing_example(self):
+        guide = HERE.parent / "skills/telegram-writer/references/telegram-format.md"
+        examples = re.findall(
+            r"(?ms)^<!-- desktop-spacing:start -->\n(.*?)\n^<!-- desktop-spacing:end -->$",
+            guide.read_text(encoding="utf-8"),
+        )
+        blocks = ["**Заголовок**", "Начало текста.", "> Цитата.", "```\n2 + 2\n```", "Конец текста."]
+        # Проверяем исходник для Desktop; обычный текст проверяется отдельно выше.
+        self.assertEqual(examples, ["\n\n<br>\n\n".join(blocks)])
+
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and not sys.argv[1].startswith("-"):
