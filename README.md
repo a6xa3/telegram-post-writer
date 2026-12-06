@@ -124,7 +124,7 @@ agy plugin install https://github.com/a6xa3/telegram-post-writer.git
 ```
 
 - **Единая шкала качества (0–12, где 12 — эталон):** и самопроверка внутри `humanizer`, и внешний разбор критиков работают в одном направлении по шести или четырём осям (цель для готового текста — **11–12/12**).
-- **Пост можно целиком скопировать в Telegram.** По умолчанию в ответе только текст публикации. Агент проверяет факты по источникам, а ссылки и сноски добавляет только по прямой просьбе. Редакторский аудит можно запросить отдельно.
+- **Пост можно целиком скопировать в Telegram.** По умолчанию в ответе только текст публикации для вставки одним действием. Структурные элементы (цитаты `> `, врезки, код `` `...` `` / ```` ```...``` ````, заголовок `**...**`, спойлеры `||...||`) обрамляются **всегда** нативной разметкой Telegram; режим «без разметки» включается по прямому запросу. Агент проверяет факты по источникам, а ссылки, сноски и смайлики добавляет только по прямой просьбе — строго в поддерживаемом формате по [матрице вариаций](skills/telegram-writer/references/telegram-format.md#variations). Редакторский аудит можно запросить отдельно.
 
 ---
 
@@ -188,7 +188,7 @@ agy plugin install https://github.com/a6xa3/telegram-post-writer.git
 
 ## Витрина, критики и запуск автотестов
 
-- **Длинные статьи и анти-ИИ-тесты (`L1`–`L3`):** [Витрина готовых статей](review/articles-showcase.md) · [Брифы](tests/article_cases.json) · [Эталонный прогон](tests/article_run.json) · [Автопроверки статей](tests/test_articles.py) · [Оценки критиков](tests/critics.md)
+- **Длинные статьи и анти-ИИ-тесты (`L1`–`L4`):** [Витрина готовых статей](review/articles-showcase.md) · [Брифы](tests/article_cases.json) · [Эталонный прогон](tests/article_run.json) · [Автопроверки статей](tests/test_articles.py) · [Оценки критиков](tests/critics.md)
 - **Форматная регрессия (`A`–`H`):** [Короткие посты на вычитку](review/shortlist.md) · [Брифы](tests/cases.json) · [Первый прогон](tests/round-1.json) · [Второй прогон](tests/round-2.json) · [Третий прогон](tests/round-3.json) · [Автопроверки постов](tests/test_posts.py)
 
 Все автотесты запускаются из корня репозитория на Python 3 без установки сторонних пакетов:
@@ -199,6 +199,6 @@ python tests/test_articles.py path/to/your_article_run.json
 python tests/test_posts.py tests/round-1.json
 ```
 
-1. **`python -m unittest discover -s tests -v`** — запускает все 20 проверок: 11 форматных и фактологических тестов из [test_posts.py](tests/test_posts.py) (`round-3.json`), 6 тестов длинных статей из [test_articles.py](tests/test_articles.py) (`article_run.json`: объём 1600–4096 знаков, ноль запрещённых ИИ-штампов, *burstiness*, русская грамматика/типографика и сохранность фактов/цитат) и 3 теста манифестов из [test_manifests.py](tests/test_manifests.py).
+1. **`python -m unittest discover -s tests -v`** — запускает все 21 проверку: 11 форматных и фактологических тестов из [test_posts.py](tests/test_posts.py) (`round-3.json`), 7 тестов длинных статей и форматных контрактов (`L1`–`L4`, включая нативную разметку Telegram) из [test_articles.py](tests/test_articles.py) и 3 теста манифестов из [test_manifests.py](tests/test_manifests.py).
 2. **`python tests/test_articles.py <путь-к-json>`** — проверяет ваш собственный прогон кейсов `L1`–`L3`.
 3. **`python tests/test_posts.py tests/round-1.json`** — воспроизводит известную фактологическую ошибку первого прогона в кейсе `B`.
