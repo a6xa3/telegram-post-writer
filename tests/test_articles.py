@@ -66,6 +66,8 @@ class TelegramArticles(unittest.TestCase):
                 self.assertGreaterEqual(length, max(1600, case["min_chars"]))
                 self.assertLessEqual(length, min(4096, case["max_chars"]))
                 self.assertNotRegex(text, r"\*\*|```|</?(?:b|strong|i|em)>|\]\(https?://")
+                # Ни в одном из брифов L1–L3 не заказаны ссылки или сноски.
+                self.assertNotRegex(text, r"(?im)https?://|www\.|t\.me/|\[(?:\d+|\^[^\]\n]+)\]|^источники\s*:")
 
     def test_zero_ai_slop_phrases(self):
         for key, text in self.articles.items():
