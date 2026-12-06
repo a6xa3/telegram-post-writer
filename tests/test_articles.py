@@ -216,7 +216,7 @@ class TelegramArticles(unittest.TestCase):
             fmt.partition(anchor)[2],
         )
         expected = (
-            "Вход со двора\n\n«Мы открываемся в десять», — сказал администратор.\n\n"
+            "Вход со двора\n«Мы открываемся в десять», — сказал администратор.\n\n"
             "• Начало в 10:00.\n\n• Назовите команду help."
         )
         self.assertEqual(examples, [expected])
@@ -227,8 +227,12 @@ class TelegramArticles(unittest.TestCase):
             r"(?ms)^<!-- desktop-spacing:start -->\n(.*?)\n^<!-- desktop-spacing:end -->$",
             guide.read_text(encoding="utf-8"),
         )
-        blocks = ["**Заголовок**", "Начало текста.", "> Цитата.", "```\n2 + 2\n```", "Конец текста."]
-        # Проверяем исходник для Desktop; обычный текст проверяется отдельно выше.
+        blocks = [
+            "**Заголовок**\\\nНачало текста.",
+            "> Цитата.",
+            "```\n2 + 2\n```",
+            "**Дальше**\\\n• Конец текста.",
+        ]
         self.assertEqual(examples, ["\n\n<br>\n\n".join(blocks)])
 
 
