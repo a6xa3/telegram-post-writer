@@ -122,6 +122,36 @@ class TelegramArticles(unittest.TestCase):
         self.assertRegex(text.lower(), r"тр[её]х\s+пилотн\w*\s+филиал\w*\s+из\s+двенадцати")
         self.assertRegex(text.lower(), r"бумажн\w*\s+книг")
 
+    def test_russian_grammar_and_typography(self):
+        grammar_errors = (
+            r"\bпо\s+приезду\b",
+            r"\bпо\s+окончанию\b",
+            r"\bпо\s+прил[её]ту\b",
+            r"\bпо\s+прибытию\b",
+            r"\bсогласно\s+расписания\b",
+            r"\bоплатить\s+за\s+",
+            r"\bв\s+течении\s+(?:дня|недели|месяца|года|часа|двух|тр[её]х)\b",
+            r"\bв\s+следствии\b",
+            r"\bполуторах\b",
+            r"\bтрое\s+женщин\b",
+            r"\d+,\d+\s+процентов\b",
+            r"\bвс[её]-таки,",
+            r",\s*якобы,",
+            r",\s*вряд\s+ли,",
+        )
+        for key, text in self.articles.items():
+            with self.subTest(case=key):
+                self.assertNotIn('"', text, f"{key}: прямые кавычки вместо «ёлочек»")
+                self.assertNotIn(",»", text, f"{key}: запятая внутри закрывающих кавычек")
+                self.assertNotRegex(
+                    text,
+                    r"[А-ЯЁа-яё]{3,}\.»",
+                    f"{key}: точка внутри закрывающих кавычек (американская пунктуация)",
+                )
+                lowered = text.lower()
+                for pattern in grammar_errors:
+                    self.assertNotRegex(lowered, pattern)
+
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and not sys.argv[1].startswith("-"):
