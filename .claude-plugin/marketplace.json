@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Навыки для написания вовлекающих русскоязычных Telegram-статей и анти-ИИ-редактуры.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "telegram-post-writer",
       "source": "./",
       "description": "Два навыка для русскоязычных Telegram-статей и лонгридов (telegram-writer) и анти-ИИ-редактуры с проверкой русской грамматики (humanizer).",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": {
         "name": "a6xa3",
         "url": "https://github.com/a6xa3"

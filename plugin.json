@@ -1,7 +1,7 @@
 {
   "name": "telegram-post-writer",
   "displayName": "Telegram Post Writer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Два взаимосвязанных навыка для русскоязычных Telegram-статей и лонгридов (telegram-writer) и анти-ИИ-редактуры с проверкой русской грамматики (humanizer).",
   "author": {
     "name": "a6xa3",
